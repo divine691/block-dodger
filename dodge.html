@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background-color: #0f172a;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding-top: 20px;
+    }
+    #gameBox {
+      width: 320px;
+      height: 400px;
+      background-color: #1e293b;
+      border: 3px solid #334155;
+      border-radius: 12px;
+      margin: 15px auto;
+      position: relative;
+      overflow: hidden;
+    }
+    #player {
+      width: 40px;
+      height: 40px;
+      background-color: #38bdf8;
+      border-radius: 8px;
+      position: absolute;
+      bottom: 15px;
+      left: 140px;
+      box-shadow: 0 0 12px #38bdf8;
+    }
+    #enemy {
+      width: 40px;
+      height: 40px;
+      background-color: #f43f5e;
+      border-radius: 50%;
+      position: absolute;
+      top: 0px;
+      left: 140px;
+      box-shadow: 0 0 12px #f43f5e;
+    }
+        #enemy2 {
+      width: 40px;
+      height: 40px;
+      background-color: #f59e0b;
+      border-radius: 50%;
+      position: absolute;
+      top: -200px;
+      left: 60px;
+      box-shadow: 0 0 12px #f59e0b;
+    }
+    #coin {
+      width: 28px;
+      height: 28px;
+      background-color: #10b981;
+      border-radius: 50%;
+      position: absolute;
+      top: -100px;
+      left: 200px;
+      box-shadow: 0 0 14px #10b981;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+          .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 12px 0;
+    }
+    .touch-btn {
+      width: 110px;
+      height: 55px;
+      font-size: 24px;
+      background-color: #334155;
+      color: white;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .touch-btn:active {
+      background-color: #38bdf8;
+      color: #0f172a;
+    }
+    
+  </style>
+</head>
+<body>
+
+  <h2>Block Dodger</h2>
+<p>Score: <strong id="score">0</strong> | Best: <strong id="highScore">0</strong> (Use ← and →)</p>
+
+  <div id="gameBox">
+    <div id="player"></div>
+    <div id="enemy"></div>
+    <div id="enemy2"></div>
+    <div id="coin"></div>   <!-- ADD THIS -->
+
+  </div>
+  <div class="controls">
+    <button class="touch-btn" id="leftBtn">◀</button>
+    <button class="touch-btn" id="rightBtn">▶</button>
+  </div>
+
+  <button onclick="resetGame()">Restart</button>
+
+  <script>
+    let playerX = 140;
+     let enemy2Y = -200;   // <-- ADD THIS
+let enemy2X = 60;
+    let enemyY = 0;
+    let enemyX = 140;
+    let score = 0;
+     let highScore = 0;    // <-- ADD THIS
+ let coinY = -100;     // <-- ADD THIS
+ let coinX = 200;      // <-- ADD THIS
+
+    let alive = true;
+
+        let speed = 5;
+    let moveLeft = false;    // <-- ADD THIS
+    let moveRight = false;   // <-- ADD THIS
+
+  
+
+    const player = document.getElementById("player");
+    const enemy = document.getElementById("enemy");
+ const enemy2 = document.getElementById("enemy2");   // <-- ADD THIS
+ const coin = document.getElementById("coin");   // <-- ADD THIS
+
+    // 1. Move player left or right with Arrow Keys
+        // 1. Track when keys are pressed and released
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "ArrowLeft") moveLeft = true;
+      if (event.key === "ArrowRight") moveRight = true;
+    });
+    // Connect on-screen Left & Right buttons
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+
+    leftBtn.addEventListener("touchstart", function(e) { e.preventDefault(); moveLeft = true; });
+    leftBtn.addEventListener("touchend", function() { moveLeft = false; });
+    leftBtn.addEventListener("mousedown", function() { moveLeft = true; });
+    leftBtn.addEventListener("mouseup", function() { moveLeft = false; });
+    leftBtn.addEventListener("mouseleave", function() { moveLeft = false; });
+
+    rightBtn.addEventListener("touchstart", function(e) { e.preventDefault(); moveRight = true; });
+    rightBtn.addEventListener("touchend", function() { moveRight = false; });
+    rightBtn.addEventListener("mousedown", function() { moveRight = true; });
+    rightBtn.addEventListener("mouseup", function() { moveRight = false; });
+    rightBtn.addEventListener("mouseleave", function() { moveRight = false; });
+
+    document.addEventListener("keyup", function(event) {
+      if (event.key === "ArrowLeft") moveLeft = false;
+      if (event.key === "ArrowRight") moveRight = false;
+    });
+
+
+    // 2. Game Loop: Runs 50 times a second to drop the red enemy
+        setInterval(function() {
+      if (!alive) return;
+
+      // Smooth, instant player movement
+      if (moveLeft && playerX > 0) playerX = playerX - 8;
+      if (moveRight && playerX < 280) playerX = playerX + 8;
+      player.style.left = playerX + "px";
+      // Drop the red ball down
+      enemyY = enemyY + speed;
+      enemy.style.top = enemyY + "px";
+
+      // Check if red ball hits blue player
+      if (enemyY > 315 && enemyY < 385 && Math.abs(playerX - enemyX) < 35) {
+        alive = false;
+                if (score > highScore) {
+          highScore = score;
+          document.getElementById("highScore").textContent = highScore;
+        }
+
+        alert("Game Over! Final Score: " + score);
+      }
+
+
+      // Reset red ball at top if you dodged it
+      if (enemyY > 400) {
+        enemyY = 0;
+        enemyX = Math.floor(Math.random() * 280);
+        enemy.style.left = enemyX + "px";
+              score = score + 1;
+        document.getElementById("score").textContent = score;
+        speed = speed + 0.5;
+      }
+        // Drop the orange ball down
+      enemy2Y = enemy2Y + speed;
+      enemy2.style.top = enemy2Y + "px";
+
+      // Check if orange ball hits blue player
+      if (enemy2Y > 315 && enemy2Y < 385 && Math.abs(playerX - enemy2X) < 35) {
+        alive = false;
+               if (score > highScore) {
+          highScore = score;
+          document.getElementById("highScore").textContent = highScore;
+        }
+
+        alert("Game Over! Final Score: " + score);
+      }
+
+      // Reset orange ball at top if you dodged it
+      if (enemy2Y > 400) {
+        enemy2Y = -50;
+        enemy2X = Math.floor(Math.random() * 280);
+        enemy2.style.left = enemy2X + "px";
+        score = score + 1;
+        document.getElementById("score").textContent = score;
+        speed = speed + 0.5;
+      }
+      // Drop the green bonus coin
+      coinY = coinY + 4;
+      coin.style.top = coinY + "px";
+
+      // Collect coin (+3 points!)
+      if (coinY > 320 && coinY < 385 && Math.abs(playerX - coinX) < 35) {
+        score = score + 3;
+        document.getElementById("score").textContent = score;
+        coinY = -150;
+        coinX = Math.floor(Math.random() * 290);
+        coin.style.left = coinX + "px";
+      }
+
+      // Reset coin if missed
+      if (coinY > 400) {
+        coinY = -150;
+        coinX = Math.floor(Math.random() * 290);
+        coin.style.left = coinX + "px";
+      }
+ }, 20);
+
+        function resetGame() {
+      playerX = 140;
+      enemyY = 0;
+      enemyX = 140;
+      score = 0;
+      speed = 5;
+      moveLeft = false;
+      moveRight = false;
+      alive = true;
+      player.style.left = playerX + "px";
+      enemy.style.top = enemyY + "px";
+            enemy.style.top = enemyY + "px";
+      enemy.style.left = enemyX + "px";
+
+      document.getElementById("score").textContent = score;
+          enemy2Y = -200;
+      enemy2X = 60;
+      enemy2.style.top = enemy2Y + "px";
+      enemy2.style.left = enemy2X + "px";
+            coinY = -100;
+      coinX = 200;
+      coin.style.top = coinY + "px";
+
+}
+
+  </script>
+
+</body>
+</html>
+
